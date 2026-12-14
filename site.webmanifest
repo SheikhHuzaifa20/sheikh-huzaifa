@@ -1,0 +1,11 @@
+{
+  "name": "Sheikh Huzaifa | SH Developer",
+  "short_name": "SH Developer",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "icons": [
+    { "src": "assets/images/favicon.png", "sizes": "64x64", "type": "image/png", "purpose": "any" }
+  ]
+}
