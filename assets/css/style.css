@@ -232,3 +232,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* Compare-at package prices */
+.package-price { flex-wrap: wrap; column-gap: 11px; row-gap: 4px; }
+.package-card { position: relative; }
+.sale-tag-image { position: absolute; top: -5px; right: -7px; z-index: 3; display: block; width: 128px; height: 72px; object-fit: contain; object-position: center; pointer-events: none; }
+.package-featured .popular-tag { right: 142px; z-index: 4; }
+.package-price { flex-wrap: nowrap; column-gap: 11px; row-gap: 4px; }
+.package-price del { color: var(--muted); font-size: 20px; font-weight: 600; text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.package-price strong { font-size: 50px; }
+@media (max-width: 760px) { .sale-tag-image { width: 108px; height: 62px; top: -4px; right: -5px; }.package-featured .popular-tag { right: 119px; } }

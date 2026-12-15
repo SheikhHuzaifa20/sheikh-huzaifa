@@ -1,7 +1,8 @@
 {
   "name": "Sheikh Huzaifa | SH Developer",
   "short_name": "SH Developer",
-  "start_url": "./index.html",
+  "start_url": "https://sheikh-huzaifa.vercel.app/",
+  "scope": "https://sheikh-huzaifa.vercel.app/",
   "display": "standalone",
   "background_color": "#0a0a0b",
   "theme_color": "#0a0a0b",

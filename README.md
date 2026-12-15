@@ -1,42 +1,61 @@
 # Sheikh Huzaifa Portfolio
 
-## Final project layout
+## Production URL
+
+The confirmed production URL is `https://sheikh-huzaifa.vercel.app` (no `www`, no trailing slash). It is used in the site config, canonical and social metadata, JSON-LD, sitemap, robots, and web manifest.
+
+## Project files
 
 ```text
-portfolio/
-├── index.html
-├── contact.html
-├── 404.html
-├── .htaccess
-├── .gitattributes
-├── robots.txt
-├── sitemap.xml
-├── site.webmanifest
-├── README.md
-├── .vscode/settings.json          # preserved: Laragon Live Server port 5502
-├── assets/
-│   ├── css/style.css
-│   ├── js/main.js
-│   ├── js/site.config.js
-│   ├── images/                    # only images referenced by the pages/manifest
-│   └── fonts/                     # no local fonts are referenced; Google Fonts is remote
-└── server/contact-handler.php
+index.html, contact.html, 404.html
+assets/css/style.css
+assets/js/main.js, assets/js/site.config.js
+assets/images/ (used images, OG image, and favicon)
+api/contact.js (Vercel SMTP contact endpoint; sends owner and visitor emails)
+package.json (Nodemailer dependency for the contact function)
+vercel.json (Vercel security and cache headers; no hostname redirect)
+robots.txt, sitemap.xml, site.webmanifest
+.htaccess (Apache/Laragon local rules only; Vercel does not use it)
+server/contact-handler.php (legacy Laragon handler; not used by Vercel)
 ```
+
+## Deploy to Vercel
+
+1. Push this repository to GitHub, then in Vercel choose **Add New → Project** and import the repository.
+2. Set Framework Preset to **Other** and leave Build Command and Output Directory empty. Vercel serves the static pages and deploys `api/contact.js` as a serverless function.
+3. In Vercel **Project → Settings → Domains**, confirm `sheikh-huzaifa.vercel.app` is assigned. No www redirect is configured because this is a Vercel subdomain.
+4. In the Gmail account `lfsm.sheikhhuzaifa122@gmail.com`, enable 2-Step Verification and create an App Password for mail. Do not use your normal Gmail password.
+5. In Vercel **Project → Settings → Environment Variables**, add `SMTP_PASS` with the Gmail App Password. The endpoint defaults to `smtp.gmail.com:465`, uses `lfsm.sheikhhuzaifa122@gmail.com` as the SMTP user and owner recipient, and sets the sender name to `Sheikh Huzaifa Portfolio | Web Developer`. Add `SMTP_PASS` for Production (and Preview if needed), then redeploy. Keep the App Password out of the repository and browser code.
+6. Check `/`, `/contact.html`, `/sitemap.xml`, and `/robots.txt`, then submit a real contact form and confirm both emails arrive. The owner email subject is `Sheikh Huzaifa Portfolio | Web Developer — New Contact Inquiry`; the visitor receives a branded HTML thank-you email with subject `Sheikh Huzaifa Portfolio | Web Developer — Thank You`.
+
+The contact endpoint emails the full submitted name, email, phone, package, and project message to the owner, and sends the visitor a branded HTML confirmation. Both emails are sent over authenticated Gmail SMTP. The site does not send automatic WhatsApp messages: after submit it offers a prefilled WhatsApp link, and if email delivery fails it keeps both direct email and WhatsApp fallbacks.
+
+### Future custom-domain redirect example (not enabled for the current Vercel URL)
+
+`vercel.json` must remain valid JSON, which does not support comments. If a custom domain is added later, adapt this example and add the redirect object to its `redirects` array:
+
+```json
+{
+  "source": "/:path*",
+  "has": [{ "type": "host", "value": "www.example.com" }],
+  "destination": "https://example.com/:path*",
+  "permanent": false
+}
+```
+
+## Submit the sitemap to Google Search Console
+
+1. In Google Search Console, add the URL-prefix property `https://sheikh-huzaifa.vercel.app/` and verify it using one of Google's offered methods, such as uploading its HTML verification file to the deployed site.
+2. Select the verified property, open **Sitemaps**, enter `sitemap.xml`, and submit it. Its full URL is `https://sheikh-huzaifa.vercel.app/sitemap.xml`.
+3. Confirm the sitemap status, then use **URL Inspection** for the home and contact pages and request indexing if appropriate.
 
 ## Local preview
 
-Laragon's default Apache document root is `C:\laragon\www`, so this folder is served at `http://localhost/portfolio/`. Open `http://localhost/portfolio/` and `http://localhost/portfolio/contact.html` using **HTTP**, not HTTPS. Local Laragon has no TLS certificate for `localhost`; HTTPS can show `ERR_SSL_PROTOCOL_ERROR`. The `.htaccess` contains no active redirect.
+The active Laragon folder is `C:\laragon\www\sheikh-huzaifa`, served at `http://localhost/sheikh-huzaifa/`. Use HTTP locally. Vercel serves the same root files at the production domain root; page assets and the `api/contact` path are relative to that root.
 
-## Before production
+## Notes
 
-- Replace `[DOMAIN-TO-CONFIRM]` / `[DOMAIN TO CONFIRM]` with the verified domain in both page canonical and OG metadata, `robots.txt`, and `sitemap.xml`.
-- Confirm the receiving email and WhatsApp number in `assets/js/site.config.js`.
-- Add verified GitHub, LinkedIn, and Fiverr/Upwork links.
-- Confirm project links and that the package scope/prices are accurate.
-- `formEndpoint` points to `server/contact-handler.php`. Laragon's current `sendmail.ini` targets Gmail but has empty SMTP authentication fields; test messages were discarded with “Mail Sender's Email is empty.” The handler now returns HTTP 503 instead of falsely reporting delivery. Configure `auth_username` with the confirmed sending Gmail account, `auth_password` with its Gmail App Password, and `force_sender` with that account in `C:\laragon\bin\sendmail\sendmail.ini`. Then restart Laragon Apache and verify inbox delivery for both the owner notification and client thank-you email.
-- Automatic WhatsApp notification requires Meta WhatsApp Cloud API credentials and an approved template configured in the PHP server environment (`WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME`, and optionally `WHATSAPP_TEMPLATE_LANGUAGE` / `WHATSAPP_GRAPH_API_VERSION`). Without these, the contact success state offers a prefilled WhatsApp message for the visitor to send manually; the site does not claim an automatic WhatsApp delivery.
-- Turn on HTTPS at the production host first. Only then edit the commented production redirect/HSTS examples in `.htaccess`; any redirect example uses temporary `302` until confirmed.
-
-## Asset and folder notes
-
-Only page-referenced images are kept in `assets/images/`. No local font file is referenced by the current CSS; the existing Plus Jakarta Sans and Inter links load from Google Fonts. Unused original template files and the nested project copy are preserved in `C:\laragon\portfolio_unused`, outside the served `www` tree. The original nested `.git` directory was moved intact to this project root; history was not rewritten and no commit was made. The favicon at `assets/images/favicon.png` is the transparent SH monogram derived from the supplied SH logo.
+- The owner email is `lfsm.sheikhhuzaifa122@gmail.com`. SMTP environment variables and a valid Gmail App Password must be configured in Vercel for emails to send; the function returns an error instead of claiming delivery if they are missing or invalid.
+- Local Laragon routes the form to `server/contact-handler.php`, which connects directly to Gmail SMTP and only returns success after Gmail accepts both messages. It reads credentials from Laragon's external `sendmail.ini`; those credentials are not part of this repository.
+- Automatic WhatsApp notification requires a WhatsApp Business/Cloud API setup and approved template; currently visitors can send the inquiry themselves through the prefilled link.
+- `.htaccess` is retained for local Apache and has no role in Vercel routing or headers. `server/contact-handler.php` remains as an inactive local legacy file.

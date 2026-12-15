@@ -1,4 +1,4 @@
-/* Single source of editable portfolio facts and launch placeholders. */
+/* Single source of editable portfolio facts and settings. */
 window.SITE_CONFIG = {
   siteName: "SH Developer",
   person: {
@@ -11,8 +11,10 @@ window.SITE_CONFIG = {
     pitch: "I build responsive, modern websites and web applications with clean code, thoughtful design, and a focus on real business needs.",
     tagline: "Web designer & developer building fast, responsive, SEO-ready websites."
   },
-  domain: "[DOMAIN-TO-CONFIRM]",
-  formEndpoint: "server/contact-handler.php",
+  domain: "https://sheikh-huzaifa.vercel.app",
+  formEndpoint: ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? "server/contact-handler.php"
+    : "api/contact",
   stats: { experience: 3, projects: 100, satisfaction: 100 },
   skills: [
     { name: "Python", color: "#f4cf55" },
@@ -36,9 +38,9 @@ window.SITE_CONFIG = {
     { company: "Xtend Systems", title: "Web Developer", dates: "2025–Present", url: "https://xtendsystems.com/", logo: "assets/images/work/xtendsystems.png" }
   ],
   projects: [
-    { title: "Business Website Development", category: "Web Development", image: "assets/images/project/img-1.jpg", alt: "Business website design and development project screenshot", url: "[PROJECT URL TO ADD]", tags: ["Responsive", "Web Development"] },
-    { title: "Responsive Portfolio Website", category: "Website Design & Development", image: "assets/images/project/img-2.jpg", alt: "Responsive portfolio website project screenshot", url: "[PROJECT URL TO ADD]", tags: ["Website Design", "Responsive"] },
-    { title: "Custom Web Application", category: "Web Development", image: "assets/images/project/img-3.jpg", alt: "Custom web application project screenshot", url: "[PROJECT URL TO ADD]", tags: ["Laravel", "Web Application"] }
+    { title: "Business Website Development", category: "Web Development", image: "assets/images/project/img-1.jpg", alt: "Business website design and development project screenshot", url: "", tags: ["Responsive", "Web Development"] },
+    { title: "Responsive Portfolio Website", category: "Website Design & Development", image: "assets/images/project/img-2.jpg", alt: "Responsive portfolio website project screenshot", url: "", tags: ["Website Design", "Responsive"] },
+    { title: "Custom Web Application", category: "Web Development", image: "assets/images/project/img-3.jpg", alt: "Custom web application project screenshot", url: "", tags: ["Laravel", "Web Application"] }
   ],
   packages: [
     { id: "basic", name: "Basic", price: 120, description: "A professional one-page website for a small business or product launch.", pages: "1 page", products: "Up to 5", revisions: 2, features: ["1-page responsive website", "Up to 5 products with content added", "Contact form with email validation", "2 revision rounds"] },
@@ -57,10 +59,10 @@ window.SITE_CONFIG = {
     { question: "How do I start a project?", answer: "Choose a package or select Custom on the contact page, then share your goals, pages, features, and any project links." }
   ],
   socialUrls: {
-    github: "[GITHUB URL TO ADD]",
-    linkedin: "[LINKEDIN URL TO ADD]",
+    github: "",
+    linkedin: "",
     whatsapp: "https://wa.me/923422132629?text=Hello%20Sheikh%20Huzaifa%2C%20I%20would%20like%20to%20discuss%20a%20website%20project.",
-    fiverr: "[FIVERR OR UPWORK URL TO ADD]"
+    fiverr: ""
   },
   copyright: "© 2026 SH Developer. All rights reserved."
 };

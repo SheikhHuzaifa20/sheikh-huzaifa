@@ -9,10 +9,7 @@
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Production only: set your real canonical hostname, then uncomment after HTTPS is working.
-  # RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|.+\.test|.+\.local)(:[0-9]+)?$ [NC]
-  # RewriteCond %{HTTPS} off
-  # RewriteRule ^ https://YOUR-REAL-DOMAIN%{REQUEST_URI} [L,R=302,NE]
+  # Production hostname redirects are configured in vercel.json, not in this local Apache file.
 </IfModule>
 
 <IfModule mod_headers.c>
