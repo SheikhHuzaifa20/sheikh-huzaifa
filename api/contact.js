@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 
-const OWNER_EMAIL = "lfsm.sheikhhuzaifa122@gmail.com";
+const OWNER_EMAIL = "sheikh.developer77@gmail.com";
+const ADMIN_EMAILS = ["lfsm.sheikhhuzaifa122@gmail.com", "sheikh.developer77@gmail.com"];
 const BRAND = "Sheikh Huzaifa Portfolio | Web Developer";
 const MAX_MESSAGE_LENGTH = 1200;
 
@@ -80,7 +81,7 @@ export default async function handler(req, res) {
     return respond(res, 400, { success: false, message: "Please provide a valid name, email, package, and project message." });
   }
 
-  const smtpUser = OWNER_EMAIL;
+  const smtpUser = String(process.env.SMTP_USER || OWNER_EMAIL).trim();
   // Google displays App Passwords in groups; ignore spaces if pasted that way.
   const smtpPass = String(process.env.SMTP_PASS || "").replace(/\s+/g, "");
   if (!smtpUser || !smtpPass) {
@@ -98,7 +99,7 @@ export default async function handler(req, res) {
     socketTimeout: 15000
   });
   const from = { name: BRAND, address: smtpUser };
-  const owner = OWNER_EMAIL;
+  const owner = ADMIN_EMAILS;
   const subjectOwner = "Sheikh Huzaifa Portfolio | Web Developer — New Contact Inquiry";
   const subjectClient = "Sheikh Huzaifa Portfolio | Web Developer — Thank You";
   const plainOwner = ["New portfolio contact inquiry", "", `Name: ${data.name}`, `Email: ${data.email}`, `Phone / WhatsApp: ${data.phone || "Not provided"}`, `Package: ${data.package}`, "", "Project details:", data.message].join("\n");
@@ -107,7 +108,7 @@ export default async function handler(req, res) {
   try {
     const results = await Promise.allSettled([
       transporter.sendMail({ from, to: owner, replyTo: data.email, subject: subjectOwner, text: plainOwner, html: ownerEmailHtml(data) }),
-      transporter.sendMail({ from, to: data.email, replyTo: owner, subject: subjectClient, text: plainClient, html: thankYouEmailHtml(data.name) })
+      transporter.sendMail({ from, to: data.email, replyTo: OWNER_EMAIL, subject: subjectClient, text: plainClient, html: thankYouEmailHtml(data.name) })
     ]);
     await transporter.close();
     const ownerSent = results[0].status === "fulfilled";

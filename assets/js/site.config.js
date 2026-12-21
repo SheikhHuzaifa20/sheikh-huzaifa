@@ -4,7 +4,7 @@ window.SITE_CONFIG = {
   person: {
     name: "Sheikh Huzaifa",
     roles: ["Web Developer", "Web Designer", "Laravel Developer", "Front-End Developer"],
-    email: "lfsm.sheikhhuzaifa122@gmail.com",
+    email: "sheikh.developer77@gmail.com",
     whatsapp: "+92 342 2132629",
     whatsappDigits: "923422132629",
     location: { country: "Pakistan", city: "Karachi" },

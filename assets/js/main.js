@@ -342,7 +342,7 @@
   });
 
   // Contact helpers, package prefill, and a real endpoint / honest email + WhatsApp fallback.
-  const email = person.email || "lfsm.sheikhhuzaifa122@gmail.com";
+  const email = person.email || "sheikh.developer77@gmail.com";
   const copyButton = $("[data-copy-email]");
   if (copyButton)
     copyButton.addEventListener("click", async () => {
