@@ -20,7 +20,7 @@ function loadSmtpConfig(): array
         'host' => getenv('SMTP_HOST') ?: ($ini['smtp_server'] ?? 'smtp.gmail.com'),
         'port' => (int) (getenv('SMTP_PORT') ?: ($ini['smtp_port'] ?? 465)),
         'encryption' => strtolower((string) (getenv('SMTP_ENCRYPTION') ?: ($ini['smtp_ssl'] ?? 'ssl'))),
-        'username' => getenv('SMTP_USER') ?: ($ini['auth_username'] ?? 'sheikh.developer77@gmail.com'),
+        'username' => getenv('SMTP_USER') ?: ($ini['auth_username'] ?? ''),
         'password' => preg_replace('/\s+/', '', (string) (getenv('SMTP_PASS') ?: ($ini['auth_password'] ?? ''))),
     ];
 }
@@ -180,8 +180,7 @@ if (mb_strlen($message) < 10 || mb_strlen($message) > 1200)
     respond(422, ['success' => false, 'message' => 'Project details must be between 10 and 1200 characters.']);
 
 $_SESSION['sh_contact_times'][] = $now;
-$recipient = 'sheikh.developer77@gmail.com';
-$adminRecipients = ['lfsm.sheikhhuzaifa122@gmail.com', 'sheikh.developer77@gmail.com'];
+$recipient = 'lfsm.sheikhhuzaifa122@gmail.com';
 $smtpConfig = loadSmtpConfig();
 if ($smtpConfig['username'] === '' || $smtpConfig['password'] === '') {
     respond(503, ['success' => false, 'message' => 'Gmail SMTP is not configured. Set SMTP_USER and SMTP_PASS in the server environment.']);
@@ -204,14 +203,6 @@ $ownerHtml = '<!doctype html><html><body style="margin:0;padding:24px;background
 if (!sendSmtpHtml($smtpConfig, $recipient, $email, $subject, $ownerHtml, 'Sheikh Huzaifa Portfolio | Web Developer')) {
     error_log('Portfolio owner notification was not accepted by Gmail SMTP.');
     respond(503, ['success' => false, 'message' => 'Gmail could not accept the contact email. Please use WhatsApp or try again shortly.']);
-}
-foreach ($adminRecipients as $adminRecipient) {
-    if ($adminRecipient === $recipient)
-        continue;
-    if (!sendSmtpHtml($smtpConfig, $adminRecipient, $email, $subject, $ownerHtml, 'Sheikh Huzaifa Portfolio | Web Developer')) {
-        error_log('Portfolio secondary owner notification was not accepted by Gmail SMTP.');
-        respond(503, ['success' => false, 'message' => 'Gmail could not accept the contact email. Please use WhatsApp or try again shortly.']);
-    }
 }
 
 $thankYouSubject = 'Sheikh Huzaifa Portfolio | Web Developer - Thank You';

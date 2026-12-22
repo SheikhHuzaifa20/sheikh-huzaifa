@@ -1,0 +1,9 @@
+# Local environment and SMTP credentials
+.env
+.env.*
+!.env.example
+*.ini
+
+# Laragon/runtime files
+laragon.log
+*.log
