@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 
 const OWNER_EMAIL = "sheikh.developer77@gmail.com";
-const ADMIN_EMAILS = ["lfsm.sheikhhuzaifa122@gmail.com", "sheikh.developer77@gmail.com"];
+const ADMIN_EMAILS = ["sheikh.developer77@gmail.com", "lfsm.sheikhhuzaif122@gmail.com"];
 const BRAND = "Sheikh Huzaifa Portfolio | Web Developer";
 const MAX_MESSAGE_LENGTH = 1200;
 
@@ -19,6 +19,18 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
+}
+
+function logSmtpError(event, error, smtpUser, smtpPass) {
+  let message = String(error?.message || "Unknown SMTP error");
+  for (const secret of [smtpUser, smtpPass]) {
+    if (secret) message = message.replaceAll(secret, "[redacted]");
+  }
+  console.error("Contact email delivery failed", {
+    event,
+    code: error?.code || "UNKNOWN",
+    message
+  });
 }
 
 function emailShell(preheader, content) {
@@ -81,7 +93,7 @@ export default async function handler(req, res) {
     return respond(res, 400, { success: false, message: "Please provide a valid name, email, package, and project message." });
   }
 
-  const smtpUser = String(process.env.SMTP_USER || OWNER_EMAIL).trim();
+  const smtpUser = String(process.env.SMTP_USER || "").trim();
   // Google displays App Passwords in groups; ignore spaces if pasted that way.
   const smtpPass = String(process.env.SMTP_PASS || "").replace(/\s+/g, "");
   if (!smtpUser || !smtpPass) {
@@ -107,17 +119,33 @@ export default async function handler(req, res) {
 
   try {
     const results = await Promise.allSettled([
-      transporter.sendMail({ from, to: owner, replyTo: data.email, subject: subjectOwner, text: plainOwner, html: ownerEmailHtml(data) }),
+      ...owner.map((recipient) => transporter.sendMail({ from, to: recipient, replyTo: data.email, subject: subjectOwner, text: plainOwner, html: ownerEmailHtml(data) })),
       transporter.sendMail({ from, to: data.email, replyTo: OWNER_EMAIL, subject: subjectClient, text: plainClient, html: thankYouEmailHtml(data.name) })
     ]);
     await transporter.close();
-    const ownerSent = results[0].status === "fulfilled";
-    const clientSent = results[1].status === "fulfilled";
-    if (!ownerSent || !clientSent) {
-      return respond(res, 502, { success: false, message: "One or more emails could not be delivered. Your form is still filled in; use the direct email or WhatsApp options below." });
+    const adminResults = results.slice(0, owner.length);
+    const clientResult = results[owner.length];
+    const ownerSent = adminResults.every((result, index) =>
+      result.status === "fulfilled" && result.value.accepted.some((address) => address.toLowerCase() === owner[index].toLowerCase())
+    );
+    const clientSent = clientResult.status === "fulfilled" &&
+      clientResult.value.accepted.some((address) => address.toLowerCase() === data.email);
+    if (!ownerSent) {
+      adminResults.forEach((result, index) => {
+        if (result.status === "rejected") logSmtpError(`admin-notification-${index + 1}`, result.reason, smtpUser, smtpPass);
+        else if (!result.value.accepted.some((address) => address.toLowerCase() === owner[index].toLowerCase())) {
+          logSmtpError(`admin-notification-${index + 1}`, new Error("SMTP did not accept the admin recipient."), smtpUser, smtpPass);
+        }
+      });
+      return respond(res, 502, { success: false, message: "The contact email could not be delivered. Please try again or use the direct email or WhatsApp options below." });
     }
-    return respond(res, 200, { success: true, ownerEmailSent: true, clientThankYouSent: true, whatsappNotified: false });
-  } catch {
+    if (!clientSent) {
+      if (clientResult.status === "rejected") logSmtpError("visitor-confirmation", clientResult.reason, smtpUser, smtpPass);
+      else logSmtpError("visitor-confirmation", new Error("SMTP did not accept the visitor recipient."), smtpUser, smtpPass);
+    }
+    return respond(res, 200, { success: true, ownerEmailSent: true, clientThankYouSent: clientSent, whatsappNotified: false });
+  } catch (error) {
+    logSmtpError("transport", error, smtpUser, smtpPass);
     transporter.close();
     return respond(res, 502, { success: false, message: "Email delivery failed. Please use the direct email or WhatsApp options below." });
   }
