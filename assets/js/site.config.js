@@ -59,8 +59,8 @@ window.SITE_CONFIG = {
     { question: "How do I start a project?", answer: "Choose a package or select Custom on the contact page, then share your goals, pages, features, and any project links." }
   ],
   socialUrls: {
-    github: "",
-    linkedin: "",
+    github: "https://github.com/SheikhHuzaifa20",
+    linkedin: "https://pk.linkedin.com/in/sheikh-huzaifa-backend-developer",
     whatsapp: "https://wa.me/923422132629?text=Hello%20Sheikh%20Huzaifa%2C%20I%20would%20like%20to%20discuss%20a%20website%20project.",
     fiverr: ""
   },
