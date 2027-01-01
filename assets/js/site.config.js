@@ -8,7 +8,7 @@ window.SITE_CONFIG = {
     whatsapp: "+92 342 2132629",
     whatsappDigits: "923422132629",
     location: { country: "Pakistan", city: "Karachi" },
-    pitch: "I build responsive, modern websites and web applications with clean code, thoughtful design, and a focus on real business needs.",
+    pitch: "I build responsive websites in Karachi, Pakistan, with clean code, thoughtful design, and Laravel web development.",
     tagline: "Web designer & developer building fast, responsive, SEO-ready websites."
   },
   domain: "https://sheikh-huzaifa.vercel.app",
